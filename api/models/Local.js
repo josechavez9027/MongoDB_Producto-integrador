@@ -10,14 +10,12 @@ const localSchema = new mongoose.Schema(
 		telefono: { type: String },
 		imagen: { type: String },
 		ubicacion: {
-			// GeoJSON Point
 			type: {
 				type: String,
 				enum: ["Point"],
 				required: true,
 			},
 			coordinates: {
-				// [longitud, latitud]
 				type: [Number],
 				required: true,
 			},
@@ -27,7 +25,6 @@ const localSchema = new mongoose.Schema(
 	{ timestamps: true },
 );
 
-// Indice geoespacial obligatorio para $near
 localSchema.index({ ubicacion: "2dsphere" });
 
 module.exports = mongoose.model("Local", localSchema);

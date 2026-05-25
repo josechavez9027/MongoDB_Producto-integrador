@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const Local = require("../models/Local");
 
-/* ---- INSERCION: POST /api/locales ---- */
+/* AGREGAR LOCALES */
 router.post("/", async (req, res) => {
 	try {
 		const local = new Local(req.body);
@@ -12,35 +12,35 @@ router.post("/", async (req, res) => {
 	}
 });
 
-/* ---- CONSULTA todos: GET /api/locales ---- */
+/*  CONSULTA todos: GET */
 router.get("/", async (req, res) => {
 	const locales = await Local.find({ activo: true }).lean();
 	res.json(locales);
 });
 
-/* ---- CONSULTA por ID: GET /api/locales/:id ---- */
+/* CONSULTA por ID: GET */
 router.get("/:id", async (req, res) => {
 	const local = await Local.findById(req.params.id);
 	if (!local) return res.status(404).json({ error: "No encontrado" });
 	res.json(local);
 });
 
-/* ---- CONSULTA por proximidad: GET /api/locales/cerca?lat=&lng=&km= ---- */
+/* CONSULTA DE REGISTROS */
 router.get("/cerca/geoquery", async (req, res) => {
-	const { lat, lng, km = 2 } = req.query;
+	const { lat, lng, km = 20 } = req.query;
 	const locales = await Local.find({
 		activo: true,
 		ubicacion: {
 			$near: {
 				$geometry: { type: "Point", coordinates: [+lng, +lat] },
-				$maxDistance: km * 1000, // metros
+				$maxDistance: km * 1000,
 			},
 		},
 	});
 	res.json(locales);
 });
 
-/* ---- ACTUALIZACION: PUT /api/locales/:id ---- */
+/* EDITAR */
 router.put("/:id", async (req, res) => {
 	try {
 		const local = await Local.findByIdAndUpdate(req.params.id, req.body, {
@@ -53,7 +53,7 @@ router.put("/:id", async (req, res) => {
 	}
 });
 
-/* ---- ELIMINACION logica: DELETE /api/locales/:id ---- */
+/* ELIMINAR LOCAL */
 router.delete("/:id", async (req, res) => {
 	await Local.findByIdAndUpdate(req.params.id, { activo: false });
 	res.json({ mensaje: "Local desactivado" });
